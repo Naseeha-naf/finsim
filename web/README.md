@@ -1,6 +1,8 @@
 # FinSim Simulation Cockpit (`web/`)
 
-Interactive frontend workbench for **FinSim** — visualize network topologies across selectable networks, register and join institutions with explicit capabilities, inject and atomically clear deterministic faults (`DELAY`, `TIMEOUT`, `DUPLICATE_DELIVERY` with optional workflow `stage` targeting, `RESPONSE_LOST_AFTER_PROCESSING` timeout behavior, optional PRNG `seed`, and `DELETE /api/v1/faults`), run transfers or chaos presets (including `Lost Ack After Processing ($50)`), inspect and advance simulated business time via the Virtual Clock header bar (`VirtualClockWidget`, with `Read-Only (Prod Guard)` awareness), inspect Two-Clocks (`virtualAt`, `TIME_ADVANCED`) execution trace waterfalls, and resolve `UNKNOWN` transactions per ADR 0001.
+Interactive frontend workbench for **FinSim** — visualize network topologies across selectable networks, register and join institutions with explicit capabilities, inject and atomically clear deterministic faults (`DELAY`, `TIMEOUT`, `DUPLICATE_DELIVERY` with optional workflow `stage` targeting, `RESPONSE_LOST_AFTER_PROCESSING` timeout behavior, optional PRNG `seed`, and `DELETE /api/v1/faults`), run transfers or chaos presets (including `Lost Ack After Processing ($50)` and `Test 409 Conflict`), inspect and advance simulated business time via the Virtual Clock header bar (`VirtualClockWidget`, with `Read-Only (Prod Guard)` awareness), inspect Two-Clocks (`virtualAt`, `TIME_ADVANCED`) execution trace waterfalls (with traversed `UNKNOWN` state and `Copy CLI`), share deep links via two-way URL query state (`?tab=&mode=&network=&tx=`), and resolve `UNKNOWN` transactions per ADR 0001.
+
+Fonts (`Space Grotesk` and `JetBrains Mono`) are bundled locally via `@fontsource/*` (`web/src/main.tsx`), and query-parameterized views set `noindex, follow` (`web/src/lib/robotsMeta.ts` + `deploy/caddy/Caddyfile` `X-Robots-Tag`) while keeping canonical `/cockpit/` indexable and WCAG AA compliant.
 
 ## Quickstart (30 seconds — Zero Backend Required)
 
@@ -25,13 +27,13 @@ Open `http://localhost:3000`. The Cockpit starts in **Demo Mode** with a statefu
 
 ```bash
 npm run typecheck
-npm run test        # Vitest unit and component tests (includes Cockpit fault, trace, and network regressions)
+npm run test        # Vitest unit and component tests (16 test files, 83 tests covering Cockpit fault, trace, network, clock, and robots regressions)
 npm run build
 ```
 
 ## Docker & Caddy (Oracle Cloud ARM64 / AMD64)
 
-`web/Dockerfile` uses `caddy:2-alpine` (matching `deploy/caddy/Caddyfile` and `docker-compose.prod.yml`) to serve the built static Cockpit with gzip/zstd compression, SPA fallback, and `/healthz`:
+`web/Dockerfile` uses `caddy:2-alpine` (matching `deploy/caddy/Caddyfile` and `docker-compose.prod.yml`) to serve the built static Cockpit with gzip/zstd compression, immutable `Cache-Control` for hashed `/assets/*`, SPA fallback, and `/healthz`:
 
 ```bash
 docker build -t finsim-web ./web

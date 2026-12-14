@@ -205,7 +205,7 @@ export default function ProductPage() {
                 </tr>
                 <tr>
                   <td className="py-3.5 pr-4 font-medium">
-                    Ledger HTTP read APIs (/api/v1/ledger/*), card auth, and snapshot/reset (ADR 0005 in review)
+                    Ledger HTTP read APIs (/api/v1/ledger/*), card auth, and snapshot/reset (ADRs 0004–0006 accepted)
                   </td>
                   <td className="py-3.5 pr-4 font-mono text-[var(--amber)]">In Review / Planned (M2)</td>
                   <td className="py-3.5">

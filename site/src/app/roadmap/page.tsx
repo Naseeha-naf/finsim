@@ -19,7 +19,9 @@ const AVAILABLE_M1 = [
   "Dynamic network directory discovery (GET /api/v1/networks/{id}/directory)",
   "CLI suite and 8-phase finsim verify --url conformance runner",
   "Docker Compose quickstart and OCI/Caddy deployment stack",
-  "Vite + React 19 Simulation Cockpit (web/) with zero-backend Demo Mode",
+  "Vite + React 19 Simulation Cockpit (web/) with zero-backend Demo Mode and URL deep-linking",
+  "Next.js 15 Public Website & Docs Hub (site/) with JSON-LD, llms.txt, and offline fonts",
+  "Hosted prod guards (FINSIM_PLATFORM_ADMIN_ENABLED, FINSIM_PLATFORM_FAULT_INJECTION_ENABLED) and optional operator token",
 ];
 
 const AVAILABLE_M2 = [
@@ -59,25 +61,33 @@ const AVAILABLE_M2 = [
     refText: "#194 / #271",
     extra: { label: "ADR 0007", href: `${REPO_BLOB}/docs/adr/0007-registry-lifecycle-api.md` },
   },
+  {
+    label: "Hosted prod registry/fault guards and optional bearer-token hardening",
+    href: `${REPO_PULLS}/262`,
+    refText: "#177 / #262 / #279",
+    extra: { label: "SECURITY.md", href: `${REPO_BLOB}/SECURITY.md` },
+  },
 ];
 
 const IN_REVIEW_M2 = [
   {
-    label: "Simulation state snapshot, reset, and fixture restore engine",
-    href: `${REPO_ISSUES}/32`,
-    refText: "#32",
-    extra: { label: "ADR 0005 in PR #255", href: `${REPO_PULLS}/255` },
+    label: "Paginated transfer history (GET /api/v1/transfers)",
+    href: `${REPO_ISSUES}/170`,
+    refText: "#170",
+    extra: { label: "ADR 0008 in PR #278", href: `${REPO_PULLS}/278` },
   },
 ];
 
 const PLANNED_M2 = [
-  { label: "Read-only Double-Entry Ledger HTTP APIs (/api/v1/ledger/*, unblocked by #258)", href: `${REPO_ISSUES}/172`, refText: "#172" },
-  { label: "Paginated transfer history (GET /api/v1/transfers)", href: `${REPO_ISSUES}/170`, refText: "#170" },
+  { label: "Simulation state snapshot, reset, and fixture restore engine (ADR 0005 accepted in #255)", href: `${REPO_ISSUES}/32`, refText: "#32" },
+  { label: "Read-only Double-Entry Ledger HTTP APIs (/api/v1/ledger/*, ADR 0006 accepted in #260)", href: `${REPO_ISSUES}/172`, refText: "#172" },
   { label: "Optional ACCOUNT_INQUIRY participant capability", href: `${REPO_ISSUES}/171`, refText: "#171" },
   { label: "Interactive Cockpit ATM cassette & partial-dispense simulator (Live API unblocked by #251)", href: `${REPO_ISSUES}/179`, refText: "#179" },
+  { label: "Interactive Cockpit ledger & balance inspector (unblocked on core ledger #258)", href: `${REPO_ISSUES}/211`, refText: "#211" },
   { label: "Cockpit NetworkView controls for network creation, status, and member removal (unblocked by #271)", href: `${REPO_ISSUES}/212`, refText: "#212" },
-  { label: "Card authorization, capture, void, expiry, and refund model (unblocked on ledger holds & clock by #258/#256)", href: `${REPO_ISSUES}/204`, refText: "#204" },
-  { label: "Hosted production fault-injection guard & optional operator bearer-token hardening", href: `${REPO_ISSUES}/177`, refText: "#177" },
+  { label: "Card authorization, capture, void, expiry, and refund model (ADR 0004 accepted in #261; Cockpit UI in #213)", href: `${REPO_ISSUES}/204`, refText: "#204" },
+  { label: "CLI --admin-token / FINSIM_ADMIN_TOKEN support (#177 follow-up)", href: `${REPO_ISSUES}/280`, refText: "#280" },
+  { label: "Hosted-demo transfer rate limits and prod DB cleanup (#177 follow-up)", href: `${REPO_ISSUES}/281`, refText: "#281" },
 ];
 
 export default function RoadmapPage() {
