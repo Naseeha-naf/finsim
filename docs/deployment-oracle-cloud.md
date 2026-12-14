@@ -179,6 +179,8 @@ docker compose version
 > ```
 > To avoid slow in-Docker Gradle compilation on 1 GB RAM VMs, you can build sequentially (`docker compose -f docker-compose.prod.yml build --parallel 1`) or pre-build `./gradlew :finsim-api:bootJar --no-daemon -x test` locally and copy the jar into `finsim-api/build/libs/` (`finsim-api/Dockerfile` automatically reuses a pre-built executable jar when present).
 
+> **Note on static frontend builds:** Both `site/` (`@fontsource-variable/*` via `next/font/local`) and `web/` (`@fontsource/*`) bundle fonts locally during `npm ci`, so Docker builds compile cleanly offline with zero runtime or build-time dependency on external Google Fonts servers.
+
 4. Build and start the production stack:
    ```bash
    docker compose -f docker-compose.prod.yml up -d --build
@@ -208,8 +210,11 @@ Verify the deployment from your local machine:
    ```bash
    curl -i https://<your-domain>/
    curl -i https://<your-domain>/cockpit/
+   curl -i https://<your-domain>/sitemap.xml
+   curl -i https://<your-domain>/llms.txt
+   curl -i https://<your-domain>/nonexistent-seo-check
    ```
-   Expected response: `HTTP/2 200` serving the static Next.js website & docs hub (`site/`) at `/`, and `HTTP/2 200` serving the Vite/React Simulation Cockpit (`web/`) at `/cockpit/` (connected in **Live API** mode via same-origin `/api/*` and `/actuator/health`).
+   Expected responses: `HTTP/2 200` serving the static Next.js website & docs hub (`site/`) at `/`, `/sitemap.xml` (`public, max-age=0, must-revalidate`), and `/llms.txt`; `HTTP/2 200` serving the Vite/React Simulation Cockpit (`web/`) at `/cockpit/` (connected in **Live API** mode via same-origin `/api/*` and `/actuator/health`, with `X-Robots-Tag: noindex, follow` on query-parameterized URLs such as `/cockpit/?tab=faults`); `HTTP/2 308` trailing-slash redirects on non-slash site directories (e.g. `/product` → `/product/`); `Cache-Control: public, max-age=31536000, immutable` on `/_next/static/*` and `/cockpit/assets/*`; and `HTTP/2 404` with `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store` on missing routes.
 
    Check the API documentation separately:
    ```bash
