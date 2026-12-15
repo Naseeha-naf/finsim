@@ -116,8 +116,15 @@ To support future deterministic fault-injection checkpoints and interactive simu
   `java.time.Clock` for components accepting `Clock` (such as Spring beans configured with `@Bean
   Clock`).
 - `VirtualClockSnapshot snapshot()`, `restore(VirtualClockSnapshot)`, `reset(Instant)`, and
-  `pendingEventCount()` capture and restore current time, baseline, monotonic sequence counter, and
-  pending scheduled events.
+  `pendingEventCount()` capture and restore current time, baseline, monotonic sequence counter,
+  owner affinity (`DiscreteVirtualClock`), and pending scheduled events, wired into
+  `SimulationCoordinator` via `VirtualClockSnapshotParticipant` (`bootId` compatibility check) and
+  `FaultEvaluatorSnapshotParticipant` ([#290](https://github.com/mhnuk2007/finsim/pull/290),
+  [#291](https://github.com/mhnuk2007/finsim/pull/291)).
+- `VirtualClockService` acquires a `SimulationCoordinator` work permit ahead of its internal
+  `clockLock` (fixed lock order: lifecycle gate -> virtual clock lock), returning
+  `409 SIMULATION_BUSY` during snapshot/reset quiescence and `500 SIMULATION_RESTORE_FAILED` if
+  post-commit restore enters `FAILED_RESTORE`.
 - `VirtualClockFixtures` exports `DEFAULT_BASELINE`, `createDeterministic()`, `createAt(String)`,
   and `EventExecutionLog` for reuse across modules.
 
