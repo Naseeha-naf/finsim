@@ -79,7 +79,7 @@ const IN_REVIEW_M2 = [
 ];
 
 const PLANNED_M2 = [
-  { label: "Simulation state snapshot, reset, and fixture restore engine (ADR 0005 accepted in #255)", href: `${REPO_ISSUES}/32`, refText: "#32" },
+  { label: "Simulation state snapshot, reset, and fixture restore engine (coordinator & V10 persistence in #290/#291; HTTP API pending PR 3)", href: `${REPO_ISSUES}/32`, refText: "#32" },
   { label: "Read-only Double-Entry Ledger HTTP APIs (/api/v1/ledger/*, ADR 0006 accepted in #260)", href: `${REPO_ISSUES}/172`, refText: "#172" },
   { label: "Optional ACCOUNT_INQUIRY participant capability", href: `${REPO_ISSUES}/171`, refText: "#171" },
   { label: "Interactive Cockpit ATM cassette & partial-dispense simulator (Live API unblocked by #251)", href: `${REPO_ISSUES}/179`, refText: "#179" },

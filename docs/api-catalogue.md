@@ -150,6 +150,8 @@ The double-entry ledger core (`accounts`, `journal_entries`, `journal_postings` 
 | `POST /api/v1/simulations/reset` | `[Proposed]` | `#32` / [ADR 0005](adr/0005-simulation-snapshot-reset-restore.md) (`#255`) | Reset active simulation state / start a clean `simulationRunId` (`SimulationControlGuard`). |
 | `GET /api/v1/simulations/status` | `[Proposed]` | `#32` / [ADR 0005](adr/0005-simulation-snapshot-reset-restore.md) (`#255`) | Read-only active `simulationRunId`, virtual clock baseline, and saved snapshot metadata. |
 
+> **Implementation status (`#32`):** The `finsim-sim` `SimulationCoordinator` / PRNG / clock / fault participants ([#290](https://github.com/mhnuk2007/finsim/pull/290)) and `finsim-api` Flyway `V10`, `SimulationLifecycleService`, `SimulationRunContext`, and active-run transfer/ATM/clock/fault wiring ([#291](https://github.com/mhnuk2007/finsim/pull/291)) are now merged on `main`. The HTTP endpoints above remain **`[Proposed]`** until the controller & OpenAPI PR (PR 3/4) lands.
+>
 > **Canonical naming note:** Always use plural **`/api/v1/simulations/*`** (not singular `/api/v1/simulation/*`), and enforce `finsim.simulation.control-enabled` (`SimulationControlGuard`) on every mutating snapshot/reset operation.
 
 ### 3.4 Card Authorizations (`#204`, Accepted ADR 0004)
@@ -187,5 +189,5 @@ All M3 and Horizon routes are **`[Planned]`** and require an ADR before implemen
 | Simulation snapshots & reset | Plural `/api/v1/simulations/{snapshots,reset,status}` guarded by `SimulationControlGuard` | Singular `/api/v1/simulation/*` |
 | Ledger HTTP reads | `/api/v1/ledger/balances`, `/api/v1/ledger/accounts/{institutionId}/{accountReference}/entries`, `/api/v1/ledger/transactions/{transactionId}` | Duplicate `/api/v1/accounts/...` paths or single-field account IDs |
 | Monetary precision | String decimal, `BigDecimal`, SQL `NUMERIC(22, 8)` | `float`, `double`, or reduced SQL scale |
-| Flyway migrations | Sequential after `V9__double_entry_ledger.sql` (`V10+`) | Colliding version numbers across PRs |
+| Flyway migrations | Sequential after `V10__simulation_snapshot_reset_restore.sql` (`V11+`) | Colliding version numbers across PRs |
 | Hosted `prod` safety | `finsim.simulation.control-enabled=false`, `finsim.platform.admin-enabled=false`, `finsim.platform.fault-injection-enabled=false`, `finsim.registry.allow-private-addresses=false` | Unprotected admin, fault, or clock/snapshot mutations in `prod` |

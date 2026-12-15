@@ -17,7 +17,8 @@ FinSim uses **PostgreSQL 17** exclusively across all environments. There is no H
   - `finsim-api/src/main/resources/db/migration/V7__add_trace_virtual_at.sql`: adds nullable `virtual_at` column (`TIMESTAMPTZ`) to `transfer_trace_events` for Two-Clocks trace persistence (closed #209 in #241).
   - `finsim-api/src/main/resources/db/migration/V8__add_atm_withdrawals_and_registry_expansion.sql`: expands registry `institution_type` (`ATM`) and `capability` (`CASH_DISPENSE`) constraints and creates `atm_withdrawals` table (#33 / ADR 0002).
   - `finsim-api/src/main/resources/db/migration/V9__double_entry_ledger.sql`: adds `simulation_run_id` run-scoping across `transfers`, `transfer_trace_events`, and `atm_withdrawals`, and creates `accounts`, append-only `journal_entries` & `journal_postings`, immutability rules, and deferred per-currency balance trigger `chk_journal_postings_balanced` (closed #28 in #258; see [architecture/ledger.md](architecture/ledger.md)).
-  - Version numbering is globally sequential (`V1`, `V2`, `V3`, `V4`, `V5`, `V6`, `V7`, `V8`, `V9`, ...) across all modules.
+  - `finsim-api/src/main/resources/db/migration/V10__simulation_snapshot_reset_restore.sql`: creates `simulation_state` (single-row active run ID and `ACTIVE` / `RESTORE_PENDING` / `FAILED_RESTORE` lifecycle guard) and `simulation_snapshots` (named simulation snapshots with serialized participant payloads and SHA-256 content checksum) for [#32](https://github.com/mhnuk2007/finsim/issues/32) / [ADR 0005](adr/0005-simulation-snapshot-reset-restore.md) ([#291](https://github.com/mhnuk2007/finsim/pull/291)).
+  - Version numbering is globally sequential (`V1`, `V2`, `V3`, `V4`, `V5`, `V6`, `V7`, `V8`, `V9`, `V10`, ...) across all modules.
 - **Common Audit and Concurrency Columns**: Every persistent entity table maintains:
   - `created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP`
   - `updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP`
@@ -203,6 +204,40 @@ Append-only debit/credit posting lines (the sole source of financial truth), pro
 
 ---
 
+### Simulation Lifecycle & Snapshots (`V10__simulation_snapshot_reset_restore.sql`)
+
+Added in Issue [#32](https://github.com/mhnuk2007/finsim/issues/32) / PR [#291](https://github.com/mhnuk2007/finsim/pull/291) per Accepted [ADR 0005](adr/0005-simulation-snapshot-reset-restore.md).
+
+#### `simulation_state`
+Single-row pointer tracking the active `simulation_run_id`, boot affinity, and lifecycle recovery status (`CHECK (id = 1)`). Startup and lifecycle transitions serialize on PostgreSQL transaction advisory lock `pg_advisory_xact_lock` (`0x46494E53494D3332`).
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | `INT` | `PRIMARY KEY CHECK (id = 1)` | Singleton row guard |
+| `active_run_id` | `VARCHAR(64)` | `NOT NULL` | Active `simulation_run_id` pointer |
+| `lifecycle_status` | `VARCHAR(32)` | `NOT NULL CHECK (lifecycle_status IN ('ACTIVE', 'RESTORE_PENDING', 'FAILED_RESTORE'))` | Lifecycle guard state |
+| `boot_id` | `VARCHAR(64)` | `NOT NULL` | Originating JVM boot identifier |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT CURRENT_TIMESTAMP` | Last update timestamp |
+
+#### `simulation_snapshots`
+Persisted named simulation snapshots carrying source lineage, boot affinity, serialized ledger/fault/PRNG/clock payload, and SHA-256 content checksum.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `snapshot_id` | `VARCHAR(64)` | `PRIMARY KEY` | Generated snapshot identifier (`snap-...`) |
+| `name` | `VARCHAR(128)` | `NOT NULL` | Human-readable snapshot name |
+| `description` | `TEXT` | Nullable | Optional operator description |
+| `source_run_id` | `VARCHAR(64)` | `NOT NULL` | `simulation_run_id` active when captured |
+| `boot_id` | `VARCHAR(64)` | `NOT NULL` | Boot identifier validated against in-memory `VirtualClock` compatibility |
+| `virtual_timestamp` | `TIMESTAMPTZ` | `NOT NULL` | Virtual clock instant at capture time |
+| `payload_json` | `TEXT` | `NOT NULL` | Deterministic JSON payload covering clock metadata, accounts/holds, active `fault_rules`, and `(seed, drawIndex)` fault PRNG states |
+| `checksum_sha256` | `VARCHAR(64)` | `NOT NULL` | Constant-time verified SHA-256 hex digest of `payload_json` |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT CURRENT_TIMESTAMP` | Creation timestamp |
+
+*Index*: `idx_simulation_snapshots_created_at` on `created_at DESC`.
+
+---
+
 ### Registry Domain (`V2__registry.sql`, expanded in `V8__add_atm_withdrawals_and_registry_expansion.sql`)
 
 #### `registry_institutions`
@@ -294,7 +329,7 @@ public class TestcontainersConfiguration {
 }
 ```
 
-This dynamically spins up a fresh, isolated PostgreSQL 17 container, applies all Flyway migrations (`V1` through `V9`), runs the test suite, and cleanly tears down the container afterward.
+This dynamically spins up a fresh, isolated PostgreSQL 17 container, applies all Flyway migrations (`V1` through `V10`), runs the test suite, and cleanly tears down the container afterward.
 
 ### Running with Testcontainers Interactively
 You can run the full API application against an ephemeral Testcontainers database without Docker Compose:
