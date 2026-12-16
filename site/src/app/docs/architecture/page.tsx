@@ -45,8 +45,8 @@ export default function ArchitectureDocsPage() {
               <tr>
                 <td className="py-3 pr-4 font-mono">finsim-sim</td>
                 <td className="py-3">
-                  Deterministic fault injection rules, seeded PRNG, Scenario DSL runner, and
-                  DiscreteVirtualClock foundation.
+                  Deterministic fault injection rules, seeded PRNG, Scenario DSL runner,
+                  DiscreteVirtualClock, and SimulationCoordinator lifecycle gate.
                 </td>
               </tr>
               <tr>
@@ -82,8 +82,9 @@ export default function ArchitectureDocsPage() {
         <h2 className="type-heading">Persistence and local Compose</h2>
         <p className="mt-2 text-[var(--muted)]">
           PostgreSQL 17 stores transfers, append-only state history, registry records, fault rules,
-          trace events, ATM withdrawal records, and immutable double-entry ledger accounts, journal
-          entries, and postings via Flyway migrations. Running{" "}
+          trace events, ATM withdrawal records, run-scoped double-entry ledger tables, and
+          simulation snapshot/lifecycle metadata (<code className="font-mono">V10</code>) via Flyway
+          migrations. Running{" "}
           <code className="font-mono">docker compose up -d</code> boots PostgreSQL 17, the FinSim
           API, two Java sample banks (<code className="font-mono">bank-a</code> and{" "}
           <code className="font-mono">bank-b</code>), and the Java ATM participant (

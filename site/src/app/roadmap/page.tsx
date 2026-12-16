@@ -62,6 +62,12 @@ const AVAILABLE_M2 = [
     extra: { label: "ADR 0007", href: `${REPO_BLOB}/docs/adr/0007-registry-lifecycle-api.md` },
   },
   {
+    label: "Simulation state snapshot, restore, and baseline reset engine (/api/v1/simulations/*, Flyway V10, & 50-scenario isolation)",
+    href: `${REPO_PULLS}/294`,
+    refText: "#32 / #290–#294",
+    extra: { label: "Lifecycle architecture", href: `${REPO_BLOB}/docs/architecture/simulation-lifecycle.md` },
+  },
+  {
     label: "Hosted prod registry/fault guards and optional bearer-token hardening",
     href: `${REPO_PULLS}/262`,
     refText: "#177 / #262 / #279",
@@ -79,7 +85,7 @@ const IN_REVIEW_M2 = [
 ];
 
 const PLANNED_M2 = [
-  { label: "Simulation state snapshot, reset, and fixture restore engine (coordinator & V10 persistence in #290/#291; HTTP API pending PR 3)", href: `${REPO_ISSUES}/32`, refText: "#32" },
+  { label: "Cockpit header snapshot & reset controls (clock widget landed in #264; unblocked by #32)", href: `${REPO_ISSUES}/210`, refText: "#210" },
   { label: "Read-only Double-Entry Ledger HTTP APIs (/api/v1/ledger/*, ADR 0006 accepted in #260)", href: `${REPO_ISSUES}/172`, refText: "#172" },
   { label: "Optional ACCOUNT_INQUIRY participant capability", href: `${REPO_ISSUES}/171`, refText: "#171" },
   { label: "Interactive Cockpit ATM cassette & partial-dispense simulator (Live API unblocked by #251)", href: `${REPO_ISSUES}/179`, refText: "#179" },
