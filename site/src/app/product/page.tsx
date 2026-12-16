@@ -205,7 +205,18 @@ export default function ProductPage() {
                 </tr>
                 <tr>
                   <td className="py-3.5 pr-4 font-medium">
-                    Ledger HTTP read APIs (/api/v1/ledger/*), card auth, and snapshot/reset (ADRs 0004–0006 accepted)
+                    Simulation state snapshot, restore, and baseline reset (/api/v1/simulations/*, Flyway V10)
+                  </td>
+                  <td className="py-3.5 pr-4 font-mono text-[var(--emerald)]">Available (M2)</td>
+                  <td className="py-3.5">
+                    <Link href="/roadmap" className="text-[var(--accent)] hover:underline">
+                      ADR 0005 / Roadmap
+                    </Link>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 pr-4 font-medium">
+                    Ledger HTTP read APIs (/api/v1/ledger/*), transfer history, and card auth (ADRs 0004 &amp; 0006 accepted; ADR 0008 proposed)
                   </td>
                   <td className="py-3.5 pr-4 font-mono text-[var(--amber)]">In Review / Planned (M2)</td>
                   <td className="py-3.5">
