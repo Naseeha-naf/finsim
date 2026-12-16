@@ -1,6 +1,7 @@
 package io.github.mhnuk2007.finsim.simulation;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -86,6 +87,8 @@ public class SimulationLifecycleService {
 
   record PrngSnapshotEntry(long seed, long drawIndex) {}
 
+  record ExtensionState(int version, JsonNode state) {}
+
   record SimulationSnapshotPayload(
       int schemaVersion,
       String bootId,
@@ -95,7 +98,8 @@ public class SimulationLifecycleService {
       List<ScheduledEventSummary> pendingEvents,
       List<AccountSnapshotEntry> accounts,
       List<FaultRuleDto> faultRules,
-      Map<String, PrngSnapshotEntry> faultPrngStates) {}
+      Map<String, PrngSnapshotEntry> faultPrngStates,
+      Map<String, ExtensionState> extensions) {}
 
   private final SimulationCoordinator coordinator;
   private final SimulationProperties properties;
@@ -111,6 +115,8 @@ public class SimulationLifecycleService {
   private final ObjectMapper objectMapper;
   private final Map<String, VirtualClockSnapshot> clockSnapshots = new ConcurrentHashMap<>();
 
+  private final List<SimulationSnapshotExtension> extensions;
+
   public SimulationLifecycleService(
       SimulationCoordinator coordinator,
       SimulationProperties properties,
@@ -122,8 +128,10 @@ public class SimulationLifecycleService {
       SimulationSnapshotRepository snapshotRepository,
       SimulationAdvisoryLock advisoryLock,
       Clock wallClock,
-      PlatformTransactionManager transactionManager) {
+      PlatformTransactionManager transactionManager,
+      List<SimulationSnapshotExtension> extensions) {
     this.coordinator = Objects.requireNonNull(coordinator, "coordinator");
+    this.extensions = List.copyOf(extensions);
     this.properties = Objects.requireNonNull(properties, "properties");
     this.controlGuard = Objects.requireNonNull(controlGuard, "controlGuard");
     this.virtualClock = Objects.requireNonNull(virtualClock, "virtualClock");
@@ -222,7 +230,21 @@ public class SimulationLifecycleService {
                   captured,
                   FaultEvaluatorSnapshotParticipant.PARTICIPANT_ID,
                   FaultEvaluator.SnapshotState.class);
-          VirtualClockSnapshot clockSnapshot = clockState.clockSnapshot();
+          VirtualClockSnapshot clockSnapshot =
+              clockState
+                  .clockSnapshot()
+                  .withoutEvents(
+                      nameOfEvent ->
+                          extensions.stream()
+                              .anyMatch(extension -> extension.ownsClockEvent(nameOfEvent)));
+          Map<String, ExtensionState> extensionStates = new TreeMap<>();
+          for (SimulationSnapshotExtension extension : extensions) {
+            extensionStates.put(
+                extension.id(),
+                new ExtensionState(
+                    extension.stateVersion(),
+                    extractParticipantState(captured, extension.id(), JsonNode.class)));
+          }
 
           SimulationSnapshotEntity persisted =
               transactionTemplate.execute(
@@ -249,7 +271,8 @@ public class SimulationLifecycleService {
                             clockSnapshot.pendingEvents(),
                             accountEntries,
                             activeRules,
-                            sortedPrngs);
+                            sortedPrngs,
+                            extensionStates);
                     String payloadJson = serializePayload(payload);
                     String checksum = sha256Hex(payloadJson);
 
@@ -334,6 +357,18 @@ public class SimulationLifecycleService {
             FaultEvaluatorSnapshotParticipant.STATE_VERSION,
             new FaultEvaluator.SnapshotState(prngMap)));
 
+    Map<String, ExtensionState> extensionStates =
+        payload.extensions() == null ? Map.of() : payload.extensions();
+    for (SimulationSnapshotExtension extension : extensions) {
+      ExtensionState extensionState = extensionStates.get(extension.id());
+      if (extensionState == null || extensionState.state() == null) {
+        throw new SnapshotIntegrityException("Missing snapshot state for " + extension.id());
+      }
+      participantEntries.put(
+          extension.id(),
+          new ParticipantStateEntry(extensionState.version(), extensionState.state()));
+    }
+
     CapturedSimulationSnapshot reconstructed =
         new CapturedSimulationSnapshot(
             entity.getSnapshotId(),
@@ -358,8 +393,16 @@ public class SimulationLifecycleService {
                         faultService.replaceRules(payload.faultRules());
                         restoreLedgerBalances(
                             runId, entity.getVirtualTimestamp(), payload.accounts());
+                        for (SimulationSnapshotExtension extension : extensions) {
+                          extension.restoreRows(runId, extensionStates.get(extension.id()).state());
+                        }
                         upsertState(runId, SimulationLifecycleState.ACTIVE, activeBootId);
-                      }));
+                      }),
+              runId -> {
+                for (SimulationSnapshotExtension extension : extensions) {
+                  extension.activateRestored(runId, extensionStates.get(extension.id()).state());
+                }
+              });
       return new SimulationTransitionResponse(
           result.simulationRunId(),
           trimmedId,
