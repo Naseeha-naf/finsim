@@ -19,7 +19,7 @@ export default function FaultInjectionDocsPage() {
       sourcePath="docs/scenarios/lost-credit-timeout-and-recovery.yaml"
     >
       <section>
-        <h2 className="type-heading">OpenAPI FaultRule types & Scenario DSL behaviors</h2>
+        <h2 className="type-heading">OpenAPI FaultRule types, stage filters &amp; behaviors</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
@@ -51,14 +51,18 @@ export default function FaultInjectionDocsPage() {
               <tr>
                 <td className="py-3 pr-4 font-mono">
                   RESPONSE_LOST_AFTER_PROCESSING{" "}
-                  <span className="font-sans text-[var(--muted)]">(Scenario DSL TIMEOUT behavior)</span>
+                  <span className="font-sans text-[var(--muted)]">(TIMEOUT behavior)</span>
                 </td>
                 <td className="py-3">
-                  Configured as a <code className="font-mono">TIMEOUT</code> behavior in{" "}
-                  <code className="font-mono">finsim/scenario/v1</code>: allows the participant to
-                  commit the leg, then drops the HTTP response before it reaches FinSim (exposing
-                  this behavior directly on <code className="font-mono">/api/v1/faults</code> is
-                  tracked in #189).
+                  Configured via <code className="font-mono">behavior</code> (default{" "}
+                  <code className="font-mono">BEFORE_PROCESSING</code>) and optional{" "}
+                  <code className="font-mono">stage</code> on{" "}
+                  <code className="font-mono">POST /api/v1/faults</code>, CLI{" "}
+                  <code className="font-mono">--stage</code> /{" "}
+                  <code className="font-mono">--behavior</code>, Web Cockpit, and{" "}
+                  <code className="font-mono">finsim/scenario/v1</code> (#189 / #239): allows the
+                  participant to commit the leg, then drops the HTTP response before it reaches
+                  FinSim.
                 </td>
               </tr>
             </tbody>

@@ -232,8 +232,18 @@ export default function RoadmapPage() {
               ))}
             </ul>
             <p className="mt-5 text-sm text-[var(--muted)]">
-              Future exploration includes disputes and chargebacks, clearing and netting, ISO 20022
-              adapters, and FX conversion as documented in{" "}
+              Open payment-correctness, Demo/Java parity, onboarding/docs, recovery, and measured
+              performance items are coordinated in{" "}
+              <a
+                href={`${REPO_ISSUES}/300`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[var(--accent)] hover:underline"
+              >
+                Milestone 2 Master Tracker #300
+              </a>
+              . Future exploration includes disputes and chargebacks, clearing and netting, ISO
+              20022 adapters, and FX conversion as documented in{" "}
               <a
                 href={`${REPO_BLOB}/docs/roadmap.md`}
                 target="_blank"
