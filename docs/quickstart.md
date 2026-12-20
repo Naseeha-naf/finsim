@@ -83,7 +83,7 @@ curl http://localhost:8080/actuator/health
 # {"status":"UP"}
 ```
 
-On startup, Flyway automatically runs database migrations (`V1__baseline.sql` through `V10__simulation_snapshot_reset_restore.sql`), creates the `sandbox` network (USD), and seeds member institutions (`bank-a`, `bank-b`, plus `atm-01` under the `docker` profile).
+On startup, Flyway automatically runs database migrations (`V1__baseline.sql` through `V11__card_authorizations.sql`), creates the `sandbox` network (USD), and seeds member institutions (`bank-a`, `bank-b`, plus `atm-01` under the `docker` profile).
 
 ---
 
