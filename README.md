@@ -7,7 +7,7 @@
 
 **Live Website & Docs:** [finsim.mhnuk2007.tech](https://finsim.mhnuk2007.tech/) · **Interactive Cockpit (Demo Mode):** [finsim.mhnuk2007.tech/cockpit/](https://finsim.mhnuk2007.tech/cockpit/)
 
-> **Status: pre-alpha.** FinSim is in its design phase. The architecture is documented; the code is being built milestone by milestone. This README only claims what exists. Everything else lives in the [roadmap](docs/roadmap.md).
+> **Status: pre-alpha.** Milestone 1 is complete and Milestone 2 is actively shipping. This README only claims what exists. Everything else lives in the [roadmap](docs/roadmap.md).
 
 ## What is FinSim?
 
