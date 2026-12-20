@@ -1,8 +1,8 @@
 # Quickstart
 
-> **Status: runnable platform baseline (milestone 1 in final release readiness, plus M2 ATM participant & virtual-clock foundations).**
-> The database, FinSim platform API, institution registry, payment transfer orchestration (`POST /api/v1/networks/{networkId}/transfers`), ATM withdrawal orchestration (`POST /api/v1/networks/{networkId}/atm/withdrawals`), reconciliation resolution (`POST /api/v1/transfers/{id}/resolve`), trace recording (`GET /api/v1/transfers/{id}/trace`), fault injection (`POST/GET/DELETE /api/v1/faults`), property-based chaos testing (#24), CLI commands, Web Simulation Cockpit (`web/`), four sample banks (Java, Python, Node.js, Go), and the Java sample ATM (`atm-01`) are **runnable today**.
-> Track detailed issue progress in [milestone-1-issues.md](milestone-1-issues.md) and [good-first-issues.md](good-first-issues.md).
+> **Status: Milestone 1 complete; Milestone 2 core foundations active (`V1`–`V11`).**
+> The database, FinSim platform API, institution registry, payment transfer orchestration (`POST /api/v1/networks/{networkId}/transfers`), ATM withdrawal orchestration (`POST /api/v1/networks/{networkId}/atm/withdrawals`), reconciliation resolution (`POST /api/v1/transfers/{id}/resolve`), trace recording (`GET /api/v1/transfers/{id}/trace`), fault injection (`POST/GET/DELETE /api/v1/faults`), virtual clock API (`GET/POST /api/v1/clock*`), double-entry ledger core (`V9`), simulation snapshot/reset engine (`V10`, `/api/v1/simulations/*`), platform-managed card authorizations (`V11`, `/api/v1/authorizations*`), property-based chaos testing (#24), CLI commands, Web Simulation Cockpit (`web/`), four sample banks (Java, Python, Node.js, Go), and the Java sample ATM (`atm-01`) are **runnable today**.
+> Track remaining Milestone 2 work and open correctness/usability/performance issues in [Master Tracker #300](https://github.com/mhnuk2007/finsim/issues/300), [milestone-1-issues.md](milestone-1-issues.md), and [good-first-issues.md](good-first-issues.md).
 
 ---
 
