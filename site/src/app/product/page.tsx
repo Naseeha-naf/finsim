@@ -216,7 +216,18 @@ export default function ProductPage() {
                 </tr>
                 <tr>
                   <td className="py-3.5 pr-4 font-medium">
-                    Ledger HTTP read APIs (/api/v1/ledger/*), transfer history, and card auth (ADRs 0004 &amp; 0006 accepted; ADR 0008 proposed)
+                    Card authorization lifecycle (/api/v1/authorizations*, Flyway V11, HOLD_CAPTURE, &amp; VirtualClock expiry)
+                  </td>
+                  <td className="py-3.5 pr-4 font-mono text-[var(--emerald)]">Available (M2)</td>
+                  <td className="py-3.5">
+                    <Link href="/roadmap" className="text-[var(--accent)] hover:underline">
+                      ADR 0004 / Roadmap
+                    </Link>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 pr-4 font-medium">
+                    Ledger HTTP read APIs (/api/v1/ledger/*) and paginated transfer history (ADRs 0006 &amp; 0008 accepted)
                   </td>
                   <td className="py-3.5 pr-4 font-mono text-[var(--amber)]">In Review / Planned (M2)</td>
                   <td className="py-3.5">

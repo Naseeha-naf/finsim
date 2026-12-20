@@ -68,6 +68,12 @@ const AVAILABLE_M2 = [
     extra: { label: "Lifecycle architecture", href: `${REPO_BLOB}/docs/architecture/simulation-lifecycle.md` },
   },
   {
+    label: "Platform-managed card authorization lifecycle (/api/v1/authorizations*, Flyway V11, HOLD_CAPTURE, & VirtualClock expiry)",
+    href: `${REPO_PULLS}/296`,
+    refText: "#204 / #296",
+    extra: { label: "Authorizations architecture", href: `${REPO_BLOB}/docs/architecture/authorizations.md` },
+  },
+  {
     label: "Hosted prod registry/fault guards and optional bearer-token hardening",
     href: `${REPO_PULLS}/262`,
     refText: "#177 / #262 / #279",
@@ -77,10 +83,10 @@ const AVAILABLE_M2 = [
 
 const IN_REVIEW_M2 = [
   {
-    label: "Paginated transfer history (GET /api/v1/transfers)",
+    label: "Paginated transfer history (GET /api/v1/transfers, active-run scoped)",
     href: `${REPO_ISSUES}/170`,
     refText: "#170",
-    extra: { label: "ADR 0008 in PR #278", href: `${REPO_PULLS}/278` },
+    extra: { label: "ADR 0008 accepted (#278)", href: `${REPO_BLOB}/docs/adr/0008-paginated-transfer-history-api.md` },
   },
 ];
 
@@ -91,7 +97,7 @@ const PLANNED_M2 = [
   { label: "Interactive Cockpit ATM cassette & partial-dispense simulator (Live API unblocked by #251)", href: `${REPO_ISSUES}/179`, refText: "#179" },
   { label: "Interactive Cockpit ledger & balance inspector (unblocked on core ledger #258)", href: `${REPO_ISSUES}/211`, refText: "#211" },
   { label: "Cockpit NetworkView controls for network creation, status, and member removal (unblocked by #271)", href: `${REPO_ISSUES}/212`, refText: "#212" },
-  { label: "Card authorization, capture, void, expiry, and refund model (ADR 0004 accepted in #261; Cockpit UI in #213)", href: `${REPO_ISSUES}/204`, refText: "#204" },
+  { label: "Interactive Card Authorization, Partial Capture, Void & Expiry visualizer in Cockpit (unblocked by #296)", href: `${REPO_ISSUES}/213`, refText: "#213" },
   { label: "CLI --admin-token / FINSIM_ADMIN_TOKEN support (#177 follow-up)", href: `${REPO_ISSUES}/280`, refText: "#280" },
   { label: "Hosted-demo transfer rate limits and prod DB cleanup (#177 follow-up)", href: `${REPO_ISSUES}/281`, refText: "#281" },
 ];
