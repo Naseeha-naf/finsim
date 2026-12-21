@@ -1106,9 +1106,9 @@ public class AtmWithdrawalOrchestrator {
                 callAt);
           }
           return outcome;
-        } else if (decision.faultType() == FaultType.DELAY && decision.delayMs() > 0) {
+                  } else if (decision.faultType() == FaultType.DELAY && decision.delayMs() > 0) {
           sleepQuietly(decision.delayMs());
-                } else if (decision.faultType() == FaultType.DUPLICATE_DELIVERY) {
+        } else if (decision.faultType() == FaultType.DUPLICATE_DELIVERY) {
           long firstStart = System.currentTimeMillis();
           Instant firstCallAt = clock.instant();
 
@@ -1132,7 +1132,7 @@ public class AtmWithdrawalOrchestrator {
           callAt = clock.instant();
         }
       }
-    }
+    }   
       }
     }
 
