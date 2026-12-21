@@ -1011,6 +1011,10 @@ public class TransferOrchestrator {
         firstDurationMs,
         firstCallAt);
   }
+          start = System.currentTimeMillis();
+          callAt = clock.instant();
+          
+          
 }
         
       }
