@@ -96,7 +96,7 @@ curl http://localhost:8080/actuator/health
 # {"status":"UP"}
 ```
 
-On startup, Flyway automatically runs database migrations (`V1__baseline.sql` through `V11__card_authorizations.sql`), creates the `sandbox` network (USD), and seeds member institutions (`bank-a`, `bank-b`, plus `atm-01` under the `docker` profile).
+Flyway applies database migrations from `V1__baseline.sql` through `V11__card_authorizations.sql`. With seeding enabled, Spring Boot runs [RegistrySeeder](../finsim-registry/src/main/java/io/github/mhnuk2007/finsim/registry/internal/RegistrySeeder.java) to create the USD `sandbox` network and register `bank-a` and `bank-b` as members. The `docker` profile also seeds `atm-01`.
 
 ---
 
@@ -241,13 +241,18 @@ finsim directory --network sandbox
 
 ### Register and Join a Custom Institution or Network
 
+This optional example assumes the API and your own merchant service run on the host, with the merchant listening on port 9100. For a containerized API, replace `http://localhost:9100` with a URL reachable from the API container. For example, use `http://merchant-x:9100` if you added a `merchant-x` service on the same Compose network. The default stack does not include a merchant. See [registry addresses](registry.md#seed-data) for the sample services.
+
 ```bash
 # Optional: create a custom multi-currency network (idempotent by id)
 finsim networks create --id custom-net --name "Custom Network" --currencies USD,EUR
 
 # Register a custom merchant service
-finsim register --id merchant-x --name "Merchant X" --base-url http://localhost:9100 \
+finsim register --id merchant-x --name "Merchant X" --type MERCHANT --base-url http://localhost:9100 \
   --capabilities ACCOUNT_CREDIT
+
+# Check that the registered type is MERCHANT
+finsim institutions --id merchant-x
 
 # Join it to the sandbox network
 finsim join --network sandbox --institution merchant-x
