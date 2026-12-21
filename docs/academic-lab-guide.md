@@ -21,10 +21,11 @@ FinSim can be integrated as a multi-week project or a capstone assignment across
 
 - **Lab 1: The Fallacy of Network Reliability (`UNKNOWN` State Machine)**
   - **Objective:** Students observe why distributed transactions cannot simply be classified as `SUCCESS` or `FAILED`.
-  - **Task:** Inject random HTTP timeouts during outbound credit calls using FinSim's fault engine. Students implement [ADR 0001 (Resolving UNKNOWN Transfers)](adr/0001-resolving-unknown-transfers.md) to query transaction status, distinguish between lost requests vs. lost responses, and prevent duplicate debit reversals.
+  - **Task:** Run the [four timeout cases](quickstart.md#recovery-cases) in isolated Demo tabs. For each run, record the transfer ID, both balances before and after resolution, the status queries in order and the number of successful debits and credits. Compare with the [shared fixture](../contract/fixtures/adr0001-unknown-recovery-cases.json).
+  - **Discussion:** The two lost-reply runs both finish at 900 / 600 USD. Which trace shows the credit was already applied? Explain why a total of 1,500 USD alone cannot establish that the recipient was paid. Use [ADR 0001](adr/0001-resolving-unknown-transfers.md) to justify the next action when status is unavailable.
 - **Lab 2: Property-Based Verification of Zero Duplicate Financial Effects**
   - **Objective:** Test generated failure sequences for duplicate effects and record any counterexample with its seed.
-  - **Task:** Write property-based tests using `jqwik` (Java), `Hypothesis` (Python), or `rapid` (Go) that bombard the payment network with duplicate deliveries, concurrent retries, and network delays to formally verify the conservation-of-value invariant.
+  - **Task:** Write property-based tests using `jqwik` (Java), `Hypothesis` (Python), or `rapid` (Go) that generate duplicate deliveries, concurrent retries and delays. Check conservation of value and the number of effects on each account.
 
 ---
 

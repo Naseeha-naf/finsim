@@ -6,7 +6,7 @@
 
 ## Choose a path
 
-- **Browser only.** Open [Demo Mode](https://finsim.mhnuk2007.tech/cockpit/?tab=workbench&mode=demo&network=sandbox) in a fresh tab. Check the mode, choose **Lost Ack After Processing ($50)** once and inspect `UNKNOWN`. Choose **Resolve Transfer**. The recipient stays at $550. Reset only affects the local demo.
+- **Browser only.** Open [Demo Mode](https://finsim.mhnuk2007.tech/cockpit/?tab=workbench&mode=demo&network=sandbox) in a fresh tab. Check the mode, choose **Lost Ack After Processing ($50)** once and inspect `UNKNOWN`. Choose **Resolve Transfer**. The recipient stays at $550. Reset only affects the local demo. For a separate $100 experiment, [compare lost requests and lost replies](#recovery-cases).
 - **Offline Java scenario.** With Git and JDK 21, skip Docker. [Install the CLI](#cli-setup), then [verify the scenario](#offline-replay).
 - **Local HTTP stack.** Start Compose below, [install the CLI](#cli-setup) and [resolve a lost reply](#local-recovery). Use a private stack with no other test traffic. Other sections are optional exercises.
 
@@ -18,6 +18,29 @@ cd finsim
 ```
 
 See [known limitations](known-limitations.md) for differences in balances, replay and snapshots.
+
+<a id="recovery-cases"></a>
+
+## Compare four timeout cases
+
+Start each run in a fresh [Demo Workbench](https://finsim.mhnuk2007.tech/cockpit/?tab=workbench&mode=demo&network=sandbox) tab. Confirm **Demo Mode** and **sandbox**. These cases use the standard $100 form. The $50 preset above sends a different payment immediately.
+
+1. Open **Fault Rules**. Select **Target Institution** `bank-a` for `DEBIT` or `bank-b` for `CREDIT`. Choose **Fault Type** `TIMEOUT`, the **Workflow Stage** and **Delivery Behavior** from one row below. Set **Times** and **Probability** to 1. Choose **Inject Fault Rule**.
+2. In **Workbench**, send USD 100.00 from `bank-a:ACC-1` to `bank-b:ACC-2` using **Send Transfer**. Save the transaction ID. All four cases enter `UNKNOWN`.
+3. Check both balances, choose **Resolve Transfer** once and compare the trace and final balances with that row. Use the original transfer ID throughout.
+
+Balances are sender / recipient in USD. The initial balances are 1,000 / 500.
+
+| Stage | Delivery behavior | While `UNKNOWN` | Evidence and action during resolution | Final state | Final balances |
+| --- | --- | --- | --- | --- | --- |
+| `DEBIT` | `BEFORE_PROCESSING` | 1,000 / 500 | Source returns 404. Stop before credit. | `REJECTED` (`FINSIM_TIMEOUT`) | 1,000 / 500 |
+| `DEBIT` | `RESPONSE_LOST_AFTER_PROCESSING` | 900 / 500 | Debit confirmed, credit missing. Send the credit. | `COMPLETED` | 900 / 600 |
+| `CREDIT` | `BEFORE_PROCESSING` | 900 / 500 | Debit confirmed, credit missing. Retry with the same credit key. | `COMPLETED` | 900 / 600 |
+| `CREDIT` | `RESPONSE_LOST_AFTER_PROCESSING` | 900 / 600 | Both legs confirmed. No new credit. | `COMPLETED` | 900 / 600 |
+
+All four final totals are $1,500. The recipient balance tells you whether the transfer actually settled. If either status lookup is unavailable or still pending, keep the transfer `UNKNOWN` and check again later. A definitive credit refusal after a confirmed debit requires a [reversal](contract-v1.md#pending-reversals).
+
+The [shared JSON fixture](../contract/fixtures/adr0001-unknown-recovery-cases.json) supplies the expectations for the Demo, Java simulator and Spring Boot stub-bank tests. For the CLI use the separate [offline YAML scenario](#offline-replay), which has its own balances.
 
 ## Prerequisites
 

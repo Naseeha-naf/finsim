@@ -44,6 +44,11 @@ export default function FaultInjectionDocsPage() {
             </tbody>
           </table>
         </div>
+        <p>
+          To compare a lost request with a lost reply at the sender, follow the{" "}
+          <Link className={link} href="/docs/unknown-reconciliation#lost-debit">Demo debit exercise</Link>.
+          It uses a different amount and starting balances.
+        </p>
         <p>The optional stage selects the leg. The API, CLI, Cockpit and scenario files support both timeout behaviors. The default is BEFORE_PROCESSING. A lost reply is a behavior of TIMEOUT.
           DELAY adds latency and DUPLICATE_DELIVERY repeats a leg with its original key.</p>
       </section>

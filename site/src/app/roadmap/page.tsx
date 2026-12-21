@@ -272,8 +272,11 @@ export default function RoadmapPage() {
               ))}
             </ul>
             <p className="mt-5 text-sm text-[var(--muted)]">
-              Open payment-correctness, Demo/Java parity, onboarding/docs, recovery, and measured
-              performance items are coordinated in{" "}
+              Demo now checks a confirmed debit before continuing to the destination. The{" "}
+              <a className="underline" href="/docs/unknown-reconciliation#lost-debit">lost debit exercise</a>{" "}
+              demonstrates the recovery shipped in{" "}
+              <a className="underline" href={`${REPO_PULLS}/331`}>#331</a>.
+              Remaining correctness, onboarding and performance work is tracked in{" "}
               <a
                 href={`${REPO_ISSUES}/300`}
                 target="_blank"

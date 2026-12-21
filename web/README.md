@@ -16,6 +16,10 @@ Open `http://localhost:3000`. The Cockpit starts in **Demo Mode** with a statefu
 
 For the [guided exercise](../docs/quickstart.md), use a fresh [hosted Demo tab](https://finsim.mhnuk2007.tech/cockpit/?tab=workbench&mode=demo&network=sandbox). Choose **Lost Ack After Processing ($50)** once, then **Resolve Transfer**. Expect the same $550 destination balance before and after confirmation. Check the header before acting. The production Compose configuration defaults to Live. Read the [known limitations](../docs/known-limitations.md) before testing replay or changing shared rules.
 
+### Recover a lost debit reply
+
+Use the [standard $100 Demo form](../docs/quickstart.md#recovery-cases) in a fresh tab. Inject a one-use `TIMEOUT` for `bank-a` at `DEBIT` with `RESPONSE_LOST_AFTER_PROCESSING`. Send once, then resolve the original transfer. The sender stays at $900. The recipient moves from $500 to $600 after the credit status lookup returns 404. For a rejected reversal, see [manual review](../docs/contract-v1.md#pending-reversals).
+
 ## Connecting to Live `finsim-api`
 
 1. Start the backend stack from the repository root:
@@ -27,15 +31,25 @@ For the [guided exercise](../docs/quickstart.md), use a fresh [hosted Demo tab](
 
 ## Build, Typecheck & Test
 
+Run from `web/` with dependencies installed. Keep the full repository checkout for type checking and Vitest. The recovery tests import the [shared JSON fixture](../contract/fixtures/adr0001-unknown-recovery-cases.json) from outside `web/`.
+
 ```bash
 npm run typecheck
-npm run test        # Vitest unit and component tests (16 test files, 83 tests covering Cockpit fault, trace, network, clock, and robots regressions)
+npm run test
 npm run build
 ```
 
+For the Demo engine and Workbench recovery tests only, run
+
+```bash
+npm run test -- src/mocks/demoEngine.test.ts src/features/workbench/demoLostDebitFlow.test.tsx
+```
+
+`npm run build` uses [tsconfig.build.json](tsconfig.build.json) to exclude test files and test setup before Vite bundles the app. This keeps the Docker build context at `./web`. Run the full type check and tests separately. See the [matching Java checks](../CONTRIBUTING.md#payment-recovery-tests).
+
 ## Docker & Caddy (Oracle Cloud ARM64 / AMD64)
 
-`web/Dockerfile` uses `caddy:2-alpine` (matching `deploy/caddy/Caddyfile` and `docker-compose.prod.yml`) to serve the built static Cockpit with gzip/zstd compression, immutable `Cache-Control` for hashed `/assets/*`, SPA fallback, and `/healthz`:
+Run the commands below from the repository root. `web/Dockerfile` uses `caddy:2-alpine` (matching `deploy/caddy/Caddyfile` and `docker-compose.prod.yml`) to serve the built static Cockpit with gzip/zstd compression, immutable `Cache-Control` for hashed `/assets/*`, SPA fallback, and `/healthz`:
 
 ```bash
 docker build -t finsim-web ./web

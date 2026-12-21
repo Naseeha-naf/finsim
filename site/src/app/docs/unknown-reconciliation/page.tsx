@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { REPO_ISSUES } from "@/lib/site-config";
+import { DEMO_HREF, REPO_BLOB, REPO_ISSUES } from "@/lib/site-config";
 import { DocsShell } from "@/components/DocsShell";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -15,18 +15,15 @@ export default function UnknownReconciliationPage() {
   return (
     <DocsShell
       title="Why a Timeout Does Not Mean a Payment Failed"
-      description="ADR 0001 defines how FinSim isolates ambiguous transfers in UNKNOWN and resolves them forward first without ever creating duplicate credits."
+      description="Use participant status and account balances to decide whether a transfer needs a credit, a reversal or more evidence."
       sourcePath="docs/adr/0001-resolving-unknown-transfers.md"
     >
       <section>
         <h2 className="type-heading">REJECTED vs. UNKNOWN</h2>
         <p className="mt-2 text-[var(--muted)]">
-          In FinSim, <code className="font-mono text-[var(--ink)]">FAILED</code> is not a transfer
-          state. A transfer is marked{" "}
-          <code className="font-mono text-[var(--ink)]">REJECTED</code> only when a participant
-          definitively refuses a leg (or a leg never left the network). When a leg times out after
-          submission, the participant may have already committed the balance change. FinSim
-          therefore transitions the transfer to{" "}
+          A routing failure can reject a transfer before a bank receives it. A timeout leaves the
+          outcome uncertain because a bank can apply the payment and lose its reply. FinSim marks
+          that transfer{" "}
           <code className="font-mono text-[var(--ink)]">UNKNOWN</code> and blocks identical same-key
           retries with{" "}
           <code className="font-mono text-[var(--ink)]">409 RECONCILIATION_REQUIRED</code>.
@@ -37,7 +34,44 @@ export default function UnknownReconciliationPage() {
         <h2 className="type-heading">Read the trace before acting</h2>
         <p>Save the transaction ID. For an uncertain debit, check the sender first. For a confirmed debit with a missing credit reply, check the recipient. Resolve uses the existing transfer. A new key can start a separate payment.</p>
         <p>Try the <a className="underline" href="/quickstart#demo">lost credit exercise</a>. Expect UNKNOWN, then a successful status lookup and COMPLETED. The recipient balance stays at $550 after resolution in a fresh Demo tab.</p>
-        <p>For a lost <strong>debit</strong> reply, both the Java resolver and Demo follow ADR 0001 and continue forward to the credit when the debit was already applied. Empty status responses can still be misread as absence (<a className="underline" href={`${REPO_ISSUES}/305`}>#305</a>).</p>
+        <p>
+          A missing leg should return <code>404 LEG_NOT_FOUND</code>. An empty successful response
+          can still be misread as absence (<a className="underline" href={`${REPO_ISSUES}/305`}>#305</a>).
+        </p>
+      </section>
+
+      <section id="lost-debit" className="scroll-mt-24 space-y-4">
+        <h2 className="type-heading">Try a lost debit reply in Demo Mode</h2>
+        <p>
+          Start a fresh <a className="underline" href={DEMO_HREF}>Demo Workbench</a> on
+          <strong> sandbox</strong>. This exercise uses the standard $100 transfer. The $50 preset
+          targets the credit leg and sends immediately.
+        </p>
+        <ol className="list-decimal space-y-3 pl-5">
+          <li>
+            In <strong>Fault Rules</strong>, select <code>bank-a</code>, <code>TIMEOUT</code>,
+            stage <code>DEBIT</code> and behavior <code>RESPONSE_LOST_AFTER_PROCESSING</code>.
+            Set Times and Probability to 1, then choose <strong>Inject Fault Rule</strong>.
+          </li>
+          <li>
+            In <strong>Workbench</strong>, send $100 from <code>bank-a:ACC-1</code> to{" "}
+            <code>bank-b:ACC-2</code> with <strong>Send Transfer</strong>. Look for{" "}
+            <code>UNKNOWN</code>. The sender has $900 and the recipient still has $500.
+          </li>
+          <li>
+            Choose <strong>Resolve Transfer</strong> once. The source confirms the debit.
+            The destination reports a missing credit, so FinSim sends it once. Check for{" "}
+            <code>COMPLETED</code> and balances of $900 and $600.
+          </li>
+        </ol>
+        <p>
+          Repeat in a fresh tab with <code>BEFORE_PROCESSING</code>. The source reports a missing
+          debit. Resolution ends in <code>REJECTED</code> with <code>FINSIM_TIMEOUT</code> and the
+          original $1,000 and $500 balances. Both runs conserve $1,500. Only one pays the recipient.
+        </p>
+        <a className="inline-block underline" href={`${REPO_BLOB}/docs/quickstart.md#recovery-cases`}>
+          Compare all four timeout cases
+        </a>
       </section>
 
       <section>
@@ -87,7 +121,7 @@ export default function UnknownReconciliationPage() {
                 <td className="py-3 pr-3 font-mono">COMPLETED</td>
                 <td className="py-3 pr-3 font-mono">404 not found</td>
                 <td className="py-3 pr-3">
-                  Re-send CREDIT once with same Idempotency-Key (<code className="font-mono">RETRY_CREDIT</code>).
+                  Send CREDIT once with the stable leg key <code>&lt;transactionId&gt;-credit</code>.
                 </td>
                 <td className="py-3 font-mono">Re-evaluate</td>
               </tr>
@@ -126,8 +160,13 @@ export default function UnknownReconciliationPage() {
           <code className="font-mono">reversalOf</code>. If the source institution rejects the
           reversal itself, FinSim keeps the transfer in{" "}
           <code className="font-mono">UNKNOWN</code> and flags{" "}
-          <code className="font-mono">needsManualReview: true</code> rather than silently accepting
-          an inconsistent state.
+          <code className="font-mono">needsManualReview: true</code>.
+        </p>
+        <p className="mt-3">
+          While <code>REVERSE_DEBIT</code> is pending, Resolve checks the reversal at the source.
+          A completed reversal closes the original transfer as <code>REJECTED</code> without a
+          second refund. A recorded rejection keeps the transfer under manual review. Preserve the
+          transaction ID and trace for investigation.
         </p>
       </section>
     </DocsShell>

@@ -55,7 +55,11 @@ export default function QuickstartPage() {
             <li>Check the balances. ACC-1 at bank-a moves from $1,000 to $950. ACC-2 at bank-b moves from $500 to $550.</li>
             <li>Choose <strong>Resolve Transfer</strong>. The trace confirms the existing credit. The state becomes COMPLETED and the recipient still has $550.</li>
           </ol>
-          <p>Use Reset to start another demo. Transaction links depend on this tab’s session. For a repeatable result, use the fixture below.</p>
+          <p>Demo history belongs to this tab. For a repeatable offline run, use the fixture below.</p>
+          <p>
+            To see what happens when the sender loses its reply, start a fresh tab and follow the{" "}
+            <Link className={link} href="/docs/unknown-reconciliation#lost-debit">$100 debit exercise</Link>.
+          </p>
         </section>
 
         <section id="setup" className="scroll-mt-24 space-y-4 border-t border-[var(--border)] pt-8">
