@@ -992,7 +992,7 @@ public class TransferOrchestrator {
               Thread.currentThread().interrupt();
             }
           }
-                  } else if (decision.faultType() == FaultType.DUPLICATE_DELIVERY) {
+             } else if (decision.faultType() == FaultType.DUPLICATE_DELIVERY) {
           long firstStart = System.currentTimeMillis();
           Instant firstCallAt = clock.instant();
 
@@ -1018,9 +1018,6 @@ public class TransferOrchestrator {
       }
     }
         
-      }
-    }
-
     PaymentCallOutcome outcome = participantClient.applyLeg(baseUrl, idempotencyKey, payload);
     long durationMs = System.currentTimeMillis() - start;
     if (traceRecorder != null) {
