@@ -1149,7 +1149,6 @@ public class AtmWithdrawalOrchestrator {
     }
     return outcome;
   }
-
   private AtmCallOutcome sendAtmDispense(
       String transactionId,
       String stage,
@@ -1157,13 +1156,16 @@ public class AtmWithdrawalOrchestrator {
       String baseUrl,
       String idempotencyKey,
       AtmDispenseRequestPayload payload) {
+
     long start = System.currentTimeMillis();
     Instant callAt = clock.instant();
 
     if (faultService != null) {
       FaultDecision decision = faultService.evaluateOutboundCall(atmId, stage);
+
       if (decision.triggered()) {
         recordFaultInjected(transactionId, stage, atmId, decision);
+
         if (decision.faultType() == FaultType.TIMEOUT) {
           if (decision.behavior() == FaultBehavior.RESPONSE_LOST_AFTER_PROCESSING) {
             try {
@@ -1175,8 +1177,11 @@ public class AtmWithdrawalOrchestrator {
                   ex.getMessage());
             }
           }
+
           AtmCallOutcome outcome =
-              AtmCallOutcome.timedOut("Simulated timeout via fault injection on ATM " + atmId);
+              AtmCallOutcome.timedOut(
+                  "Simulated timeout via fault injection on ATM " + atmId);
+
           if (traceRecorder != null) {
             traceRecorder.recordOutboundCall(
                 transactionId,
@@ -1188,35 +1193,40 @@ public class AtmWithdrawalOrchestrator {
                 callAt);
           }
           return outcome;
-        } else if (decision.faultType() == FaultType.DELAY && decision.delayMs() > 0) {
+
+        } else if (decision.faultType() == FaultType.DELAY
+            && decision.delayMs() > 0) {
           sleepQuietly(decision.delayMs());
+
         } else if (decision.faultType() == FaultType.DUPLICATE_DELIVERY) {
-  long firstStart = System.currentTimeMillis();
-  Instant firstCallAt = clock.instant();
+          long firstStart = System.currentTimeMillis();
+          Instant firstCallAt = clock.instant();
 
-  AtmCallOutcome firstOutcome =
-      participantClient.dispenseCash(baseUrl, idempotencyKey, payload);
+          AtmCallOutcome firstOutcome =
+              participantClient.dispenseCash(baseUrl, idempotencyKey, payload);
 
-  long firstDurationMs = System.currentTimeMillis() - firstStart;
+          long firstDurationMs = System.currentTimeMillis() - firstStart;
 
-  if (traceRecorder != null) {
-    traceRecorder.recordOutboundCall(
-        transactionId,
-        stage,
-        atmId,
-        payload,
-        firstOutcome,
-        firstDurationMs,
-        firstCallAt);
-  }
+          if (traceRecorder != null) {
+            traceRecorder.recordOutboundCall(
+                transactionId,
+                stage,
+                atmId,
+                payload,
+                firstOutcome,
+                firstDurationMs,
+                firstCallAt);
+          }
 
-  start = System.currentTimeMillis();
-  callAt = clock.instant();
-}
+          start = System.currentTimeMillis();
+          callAt = clock.instant();
+        }
       }
     }
 
-    AtmCallOutcome outcome = participantClient.dispenseCash(baseUrl, idempotencyKey, payload);
+    AtmCallOutcome outcome =
+        participantClient.dispenseCash(baseUrl, idempotencyKey, payload);
+
     if (traceRecorder != null) {
       traceRecorder.recordOutboundCall(
           transactionId,
@@ -1227,6 +1237,7 @@ public class AtmWithdrawalOrchestrator {
           System.currentTimeMillis() - start,
           callAt);
     }
+
     return outcome;
   }
 
