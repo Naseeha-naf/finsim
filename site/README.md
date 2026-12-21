@@ -36,7 +36,17 @@ python scripts/check-docs.py
 
 The check compares implemented rows and response codes in the [API catalogue](../docs/api-catalogue.md) with OpenAPI. It validates the [shared payloads](src/lib/payment-example.json) against the contract and the [offline scenario](../docs/scenarios/lost-credit-timeout-and-recovery.yaml), then checks internal links, fragments and Demo query parameters in `site/out/`. It does not contact participants or run the payment engine.
 
-For a browser check, run `python -m http.server 8000 --directory site/out`. At `http://localhost:8000/` try all five recorder steps at 360 px and desktop widths. Copy the debit and credit JSON, compare the transaction IDs and distinct directions, then follow Quickstart. Verify that the Demo link selects the sandbox Workbench. Python only serves the static site, so use the deployed proxy or run the local Cockpit to open the simulator.
+To repeat the CI browser check, use the production path when building. In Bash use `export NEXT_PUBLIC_COCKPIT_URL=/cockpit/` and in PowerShell use `$env:NEXT_PUBLIC_COCKPIT_URL = "/cockpit/"` before running the build above. From the repository root, run
+
+```bash
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+python scripts/check-docs-browser.py
+```
+
+The script serves the export on a temporary loopback port. It exercises keyboard activation, clipboard content, all five steps at six widths in light and dark themes, and Quickstart navigation to a local Cockpit stub. A browser failure writes `docs-failure.png`. On Linux, CI uses `python -m playwright install --with-deps chromium` to include system dependencies.
+
+For a manual browser check, run `python -m http.server 8000 --directory site/out`. At `http://localhost:8000/` try all five recorder steps at 360 px and desktop widths. Copy the debit and credit JSON, compare the transaction IDs and distinct directions, then follow Quickstart. Verify that the Demo link selects the sandbox Workbench. Python only serves the static site, so use the deployed proxy or run the local Cockpit to open the simulator.
 
 ## Routes
 
