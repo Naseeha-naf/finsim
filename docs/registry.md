@@ -46,6 +46,8 @@ Errors always look like `{"code": "...", "message": "..."}`:
 | `INSTITUTION_ALREADY_EXISTS`, `NETWORK_ALREADY_EXISTS` | 409 | Same id, different definition |
 | `INSTITUTION_SUSPENDED`, `NOT_A_MEMBER`, `CAPABILITY_NOT_SUPPORTED` | 422 | Raised by routing checks inside FinSim |
 
+These are registry errors. During ordinary transfer creation, an unknown network returns 404. A missing capability or a failed routing check can produce a created transfer with `state: REJECTED`. Inspect its `reasonCode` even after HTTP 201.
+
 ## Creating a custom network
 
 ```bash
@@ -70,6 +72,8 @@ The shared production administration guard uses `finsim.platform.admin-enabled`
 `FINSIM_ADMIN_TOKEN` (`Authorization: Bearer <token>`).
 
 ## CLI
+
+Use these examples on a local instance with administration enabled. The operator token setting above belongs to the server. The CLI does not send it yet ([#280](https://github.com/mhnuk2007/finsim/issues/280)).
 
 ```bash
 finsim register --id my-bank --name "My Bank" --base-url http://localhost:9100 \

@@ -4,7 +4,7 @@
 
 ## 1. How to read this
 
-For implemented registry routes, see the [API catalogue](api-catalogue.md).
+Check the [API catalogue](api-catalogue.md) for implemented endpoints, [availability by interface](https://finsim.mhnuk2007.tech/roadmap/#availability) for Cockpit and CLI support, and [known limitations](known-limitations.md) before interpreting a run. An accepted ADR describes the agreed design. The corresponding implementation can still be open.
 
 - **Committed** milestones (M1 to M3) are what the maintainers are building now, in order.
 - **Horizon** items are planned but unscheduled. They are open for contributors; see `help wanted` and `roadmap` labels.
