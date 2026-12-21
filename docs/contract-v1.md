@@ -85,13 +85,22 @@ CREATED → ACCEPTED → IN_PROGRESS → COMPLETED   (terminal)
 2. FinSim sends `DEBIT` to `bank-a`; it answers `COMPLETED`.
 3. FinSim sends `CREDIT` to `bank-b`; the call times out (a fault rule, or a real outage).
 4. The transfer becomes `UNKNOWN` with `pendingAction: RETRY_CREDIT`. Retrying returns `409 RECONCILIATION_REQUIRED`.
-5. `POST /api/v1/transfers/{transactionId}/resolve` asks `bank-b` for the leg's status:
+5. `POST /api/v1/transfers/{transactionId}/resolve` queries `bank-a` for the debit. Once the debit is confirmed, it queries `bank-b` for the credit.
    - If it already applied the credit, the transfer becomes `COMPLETED`.
    - If it never received the call (`404`), FinSim re-sends the same `CREDIT` with the same `Idempotency-Key` once, then re-evaluates.
    - If it definitively rejected the credit, FinSim reverses the debit with a new `CREDIT` leg to `bank-a` (`transactionId` `<id>-rev`, `reversalOf` set). The transfer becomes `REJECTED` once the reversal completes.
    - If `bank-b` cannot be reached, the transfer stays `UNKNOWN`; call `resolve` again later.
 
-The full decision table, and why FinSim never reverses on a timeout alone, is in [ADR 0001](adr/0001-resolving-unknown-transfers.md).
+For a lost debit reply, use the same order. If the source reports `404 LEG_NOT_FOUND`, stop before making a credit. If it confirms the debit and the destination reports a missing credit, send the credit with `<transactionId>-credit`. Compare the [four recovery cases](quickstart.md#recovery-cases) with [ADR 0001](adr/0001-resolving-unknown-transfers.md).
+
+### Pending reversals
+
+When `pendingAction` is `REVERSE_DEBIT`, resolution queries the **source** at `GET /finsim/v1/payments/{transactionId}-rev?leg=CREDIT`. It does not resume the destination credit. The reversal references the original transfer through `reversalOf`.
+
+- `COMPLETED` confirms the refund. The original transfer becomes `REJECTED` without another refund.
+- `404 LEG_NOT_FOUND` permits retrying the reversal with its original `<transactionId>-rev` key.
+- `ACCEPTED` or an unavailable status leaves the transfer `UNKNOWN`.
+- `REJECTED` leaves the transfer `UNKNOWN` with `needsManualReview: true`. Retain the rejection so later status queries return the same result. A rejected reversal is distinct from a missing one.
 
 ## Versioning
 

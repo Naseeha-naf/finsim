@@ -39,7 +39,7 @@ We do not require a CLA. Instead, every commit must carry a `Signed-off-by: Your
 
 ## Local verification
 
-CI runs formatting, the Gradle build and tests, pull-request DCO checks, Spectral OpenAPI linting, Web Cockpit checks, and participant conformance checks. The local verification scripts run formatting, Gradle tests, DCO checks, Spectral when `npx` is available, and Web checks when `npm` is available. They do not run the full Gradle build, the conditional Web Docker image build, or the participant conformance workflow.
+CI runs formatting, the Gradle build and tests, pull-request DCO checks, Spectral OpenAPI linting, Cockpit checks, documentation checks and participant conformance checks. The local verification scripts run formatting, Gradle tests, DCO checks, Spectral when `npx` is available, and Web checks when `npm` is available. They do not run the full Gradle build, the conditional Web Docker image build, or the participant conformance workflow.
 
 ```bash
 # Linux/macOS/Git Bash
@@ -61,6 +61,19 @@ The scripts run these checks in order:
 5. **Web Simulation Cockpit (`web/`)** — when `npm` is available, runs `npm run typecheck`, `npm run test`, and `npm run build` in `web/` (skipped with a notice if npm is unavailable).
 
 A failing check stops the script with a non-zero exit code and a message saying what to do next.
+
+### Payment recovery tests
+
+The [shared ADR 0001 fixture](contract/fixtures/adr0001-unknown-recovery-cases.json) covers a lost request and a lost reply on each leg. For recovery changes, compare the initial `UNKNOWN` state, ordered status queries, pending action, terminal state, per-leg effects and individual balances after replay. Use the [expected results](docs/quickstart.md#recovery-cases) when checking the Workbench.
+
+Run from the repository root with JDK 21, Docker for the Spring Boot integration tests and Node.js 22. On Windows use `.\gradlew.bat` in place of `./gradlew`.
+
+```bash
+./gradlew :finsim-sim:test --tests '*Adr0001FourCaseRecoveryFixtureTest'
+./gradlew :finsim-api:test --tests '*Adr0001StubBankRecoveryIntegrationTests'
+npm --prefix web ci
+npm --prefix web run test -- src/mocks/demoEngine.test.ts src/features/workbench/demoLostDebitFlow.test.tsx
+```
 
 ### Documentation and website changes
 

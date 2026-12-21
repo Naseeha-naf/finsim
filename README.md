@@ -11,7 +11,7 @@
 
 **Try it now.** Open Demo Mode above. In a fresh tab, choose **Lost Ack After Processing ($50)** once. The recipient has $550 while the transfer is `UNKNOWN`. Choose **Resolve Transfer**. The transfer should complete with the same $550.
 
-[Local and offline walkthrough](docs/quickstart.md) · [Known limitations](docs/known-limitations.md)
+[Compare four timeout cases](docs/quickstart.md#recovery-cases) · [Local and offline walkthrough](docs/quickstart.md) · [Known limitations](docs/known-limitations.md)
 
 ## What is FinSim?
 
@@ -25,7 +25,7 @@ You write the institution, in any language. FinSim connects it, tests it, and sh
 
 Timeouts, duplicate requests, and uncertain outcomes are the hardest parts of payment engineering, and the parts most sandboxes hide. FinSim makes them reproducible:
 
-- **`UNKNOWN` is a real outcome.** A timeout never turns into "failed". Retries are blocked until the outcome is resolved.
+- **`UNKNOWN` is a real outcome.** A timeout leaves the result uncertain. Resolve the original transfer before retrying. When the sender confirms a debit and the recipient reports a missing credit, FinSim sends that credit with the original leg key.
 - **Idempotency.** Repeat the original key and payload within a run to check for duplicate effects. A new key starts a separate request.
 - **Fault injection.** Delays, timeouts, and duplicate deliveries on demand.
 - **Trace.** Inspect stage changes, participant calls and injected faults. See [trace limitations](docs/known-limitations.md#what-to-check-in-the-cockpit).
@@ -44,7 +44,7 @@ Timeouts, duplicate requests, and uncertain outcomes are the hardest parts of pa
 | Sample bank (Node.js/TypeScript): in-memory bank implementing participant contract | Done (`samples/bank-node`, Windows startup in [#228](https://github.com/mhnuk2007/finsim/pull/228), 405/415 & blank-field parity in [#237](https://github.com/mhnuk2007/finsim/pull/237)) |
 | Sample bank (Go): in-memory bank using stdlib `net/http` | Done (`samples/bank-go`, [#141](https://github.com/mhnuk2007/finsim/pull/141), HTTP server timeouts in [#237](https://github.com/mhnuk2007/finsim/pull/237)) |
 | Sample ATM (`atm-01`, Java): in-memory ATM terminal implementing `/finsim/v1/atm/*`, cassette inventory, deterministic fault simulation, and partial-dispense reconciliation (`ADR 0002`) | Done (`samples/atm-java`, `POST /api/v1/networks/{networkId}/atm/withdrawals`, `POST /api/v1/atm/withdrawals/{id}/confirmations`, `V8`, [#33](https://github.com/mhnuk2007/finsim/issues/33)/[#251](https://github.com/mhnuk2007/finsim/pull/251)) |
-| Payment orchestration & ADR 0001 resolution: debit/credit orchestration, `UNKNOWN` state handling, resolve endpoint | Done (hardened in [#157](https://github.com/mhnuk2007/finsim/pull/157), [#181](https://github.com/mhnuk2007/finsim/pull/181), [#183](https://github.com/mhnuk2007/finsim/pull/183)) |
+| Payment orchestration & ADR 0001 resolution: debit/credit orchestration, `UNKNOWN` state handling, resolve endpoint | Done (hardened in [#157](https://github.com/mhnuk2007/finsim/pull/157), [#181](https://github.com/mhnuk2007/finsim/pull/181), [#183](https://github.com/mhnuk2007/finsim/pull/183), [#331](https://github.com/mhnuk2007/finsim/pull/331) with [shared recovery tests](contract/fixtures/adr0001-unknown-recovery-cases.json)) |
 | Fault injection & Chaos invariants: `DELAY`, `TIMEOUT`, `DUPLICATE_DELIVERY` rules (with persisted stage targeting, `RESPONSE_LOST_AFTER_PROCESSING`, and `--stage`/`--behavior` CLI/API flags), jqwik property-based conservation tests | Done (hardened in [#157](https://github.com/mhnuk2007/finsim/pull/157), [#166](https://github.com/mhnuk2007/finsim/pull/166), [#167](https://github.com/mhnuk2007/finsim/pull/167), [#189](https://github.com/mhnuk2007/finsim/issues/189)/[#239](https://github.com/mhnuk2007/finsim/pull/239)) |
 | Declarative Scenario DSL & deterministic replay: `finsim/scenario/v1` YAML/JSON fixtures, isolated & `--live` execution, canonical trace normalization, `ADVANCE_TIME` virtual clock stepping, `finsim scenario run --verify-replay` | Done (`docs/scenarios/lost-credit-timeout-and-recovery.yaml`, [#26](https://github.com/mhnuk2007/finsim/issues/26), [#167](https://github.com/mhnuk2007/finsim/pull/167), [#185](https://github.com/mhnuk2007/finsim/pull/185), [#235](https://github.com/mhnuk2007/finsim/pull/235), [#236](https://github.com/mhnuk2007/finsim/pull/236), [#239](https://github.com/mhnuk2007/finsim/pull/239)) |
 | Virtual clock, time-travel engine, & HTTP API (M2): `DiscreteVirtualClock` (`finsim-sim`), Two Clocks (`TraceEvent.virtualAt`), `startTime` + `ADVANCE_TIME` scenario steps, `GET /api/v1/clock`, `POST /api/v1/clock/advance`, `SimulationControlGuard` (`403 SIMULATION_CONTROL_DISABLED`), & Cockpit `VirtualClockWidget` header controls | Done ([`docs/architecture/virtual-clock.md`](docs/architecture/virtual-clock.md), [#27](https://github.com/mhnuk2007/finsim/issues/27), [#185](https://github.com/mhnuk2007/finsim/pull/185), [#235](https://github.com/mhnuk2007/finsim/pull/235), [ADR 0003](docs/adr/0003-virtual-clock-api-and-control-guard.md) / [#186](https://github.com/mhnuk2007/finsim/pull/186), [#173](https://github.com/mhnuk2007/finsim/issues/173) / [#256](https://github.com/mhnuk2007/finsim/pull/256), [#210](https://github.com/mhnuk2007/finsim/issues/210) / [#264](https://github.com/mhnuk2007/finsim/pull/264)) |
@@ -64,7 +64,7 @@ Timeouts, duplicate requests, and uncertain outcomes are the hardest parts of pa
 | Milestone 3: disputes, reconciliation, live recording replay | Planned |
 | Clearing, RTGS, FX, screening, ISO 20022, billers, fees | Roadmap (help wanted) |
 
-> **Known limitations & open Milestone 2 backlog:** Active correctness, Demo/Java parity, onboarding/docs, recovery, and measured performance issues are tracked in **[Milestone 2 Master Tracker `#300`](https://github.com/mhnuk2007/finsim/issues/300)** (alongside `#210`, `#212`, `#280`, `#99`, and `#62`). See [`docs/api-catalogue.md`](docs/api-catalogue.md) for implemented vs. proposed endpoints and [`docs/roadmap.md`](docs/roadmap.md) for boundaries.
+> **Known limitations & open Milestone 2 backlog:** Remaining payment correctness, onboarding, recovery and performance issues are tracked in **[Milestone 2 Master Tracker `#300`](https://github.com/mhnuk2007/finsim/issues/300)** (alongside `#210`, `#212`, `#280`, `#99`, and `#62`). See [`docs/api-catalogue.md`](docs/api-catalogue.md) for implemented vs. proposed endpoints and [`docs/roadmap.md`](docs/roadmap.md) for boundaries.
 
 ## Quickstart
 
